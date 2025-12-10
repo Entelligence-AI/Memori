@@ -10,6 +10,7 @@ r"""
 
 import json
 import time
+from datetime import datetime
 
 from sqlalchemy.exc import OperationalError
 
@@ -24,9 +25,29 @@ class Writer:
     def __init__(self, config: Config):
         self.config = config
 
+    def _check_session_validity(self) -> bool:
+        """Check if current session is still valid.
+        
+        Returns:
+            True if session is valid, False if expired.
+        """
+        if not self.config.session_expiry_enabled:
+            return True
+        
+        if self.config.session_created_at is None:
+            return True
+        
+        elapsed = datetime.now() - self.config.session_created_at
+        max_age_seconds = self.config.session_max_age_minutes * 60
+        return elapsed.total_seconds() <= max_age_seconds
+
     def execute(self, payload: dict, max_retries: int = MAX_RETRIES) -> "Writer":
         if self.config.storage is None or self.config.storage.driver is None:
             return self
+
+        # Validate session before writing
+        if not self._check_session_validity():
+            raise RuntimeError("Session has expired. Call new_session() to create a new session.")
 
         for attempt in range(max_retries):
             try:
