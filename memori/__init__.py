@@ -123,5 +123,16 @@ class Memori:
         self.config.session_id = id
         return self
 
-    def recall(self, query: str, limit: int = 5):
-        return Recall(self.config).search_facts(query, limit)
+    def recall(self, query: str, limit: int = 5, page: int = 1, per_page: int | None = None):
+        """Search for relevant facts based on query.
+        
+        Args:
+            query: Search query string
+            limit: Maximum number of results to return
+            page: Page number for pagination (1-based)
+            per_page: Number of results per page (None to disable pagination)
+        
+        Returns:
+            List of fact dictionaries with id, content, and similarity score
+        """
+        return Recall(self.config).search_facts(query, limit, page=page, per_page=per_page)

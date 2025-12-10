@@ -40,6 +40,8 @@ def find_similar_embeddings(
     embeddings: list[tuple[int, Any]],
     query_embedding: list[float],
     limit: int = 5,
+    page: int = 1,
+    per_page: int | None = None,
 ) -> list[tuple[int, float]]:
     """Find most similar embeddings using FAISS cosine similarity.
 
@@ -89,6 +91,11 @@ def find_similar_embeddings(
         if embedding_idx >= 0 and embedding_idx < len(id_list):
             results.append((id_list[embedding_idx], float(similarities[0][result_idx])))
 
+    # Apply pagination if per_page is specified
+    if per_page is not None:
+        offset = page * per_page
+        results = results[offset:offset + per_page]
+
     return results
 
 
@@ -98,6 +105,8 @@ def search_entity_facts(
     query_embedding: list[float],
     limit: int,
     embeddings_limit: int,
+    page: int = 1,
+    per_page: int | None = None,
 ) -> list[dict]:
     """Search entity facts by embedding similarity.
 
@@ -117,7 +126,7 @@ def search_entity_facts(
         return []
 
     embeddings = [(row["id"], row["content_embedding"]) for row in results]
-    similar = find_similar_embeddings(embeddings, query_embedding, limit)
+    similar = find_similar_embeddings(embeddings, query_embedding, limit, per_page=per_page)
 
     if not similar:
         return []
