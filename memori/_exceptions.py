@@ -19,3 +19,11 @@ class QuotaExceededError(Exception):
     ):
         self.message = message
         super().__init__(self.message)
+
+
+class RateLimitExceededError(Exception):
+    """Raised when augmentation rate limit is exceeded."""
+    
+    def __init__(self, message: str = "Rate limit exceeded for augmentation requests"):
+        self.message = message
+        super().__init__(self.message)
