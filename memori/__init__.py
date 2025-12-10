@@ -125,3 +125,24 @@ class Memori:
 
     def recall(self, query: str, limit: int = 5):
         return Recall(self.config).search_facts(query, limit)
+
+    def set_embedding_model(self, model_name: str, dimension: int | None = None) -> "Memori":
+        """Set a custom embedding model for recall.
+        
+        Args:
+            model_name: Name of the sentence transformer model to use
+            dimension: Expected embedding dimension (optional, will be auto-detected)
+        
+        Returns:
+            Self for method chaining
+        """
+        from memori.llm._embeddings import get_model_dimension
+        
+        self.config.embedding_model = model_name
+        
+        if dimension is not None:
+            self.config.embedding_dimensions = dimension
+        else:
+            self.config.embedding_dimension = get_model_dimension(model_name)
+        
+        return self

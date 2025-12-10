@@ -41,6 +41,8 @@ class Recall:
         if limit is None:
             limit = self.config.recall_facts_limit
 
+        # Use configured embedding model
+        model = self.config.embedding_model
         query_embedding = embed_texts(query)[0]
 
         facts = []

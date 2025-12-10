@@ -41,6 +41,8 @@ class Config:
         self.recall_embeddings_limit = 1000
         self.recall_facts_limit = 5
         self.recall_relevance_threshold = 0.1
+        self.embedding_model = "all-mpnet-base-v2"  # Default embedding model
+        self.embedding_dimension = 768  # Expected embedding dimension
         self.request_backoff_factor = 1
         self.request_num_backoff = 5
         self.request_secs_timeout = 5
