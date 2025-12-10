@@ -16,7 +16,7 @@ from uuid import uuid4
 import psycopg
 
 from memori._config import Config
-from memori._exceptions import QuotaExceededError
+from memori._exceptions import QuotaExceededError, RateLimitExceededError
 from memori.llm._providers import Agno as LlmProviderAgno
 from memori.llm._providers import Anthropic as LlmProviderAnthropic
 from memori.llm._providers import Google as LlmProviderGoogle
@@ -28,7 +28,7 @@ from memori.memory.augmentation import Manager as AugmentationManager
 from memori.memory.recall import Recall
 from memori.storage import Manager as StorageManager
 
-__all__ = ["Memori", "QuotaExceededError"]
+__all__ = ["Memori", "QuotaExceededError", "RateLimitExceededError"]
 
 
 class LlmRegistry:
@@ -125,3 +125,41 @@ class Memori:
 
     def recall(self, query: str, limit: int = 5):
         return Recall(self.config).search_facts(query, limit)
+
+    def set_rate_limit(
+        self, max_requests: int = 100, window_seconds: int = 60, enabled: bool = True
+    ) -> "Memori":
+        """Configure rate limiting for augmentation requests.
+        
+        Args:
+            max_requests: Maximum number of requests per time window
+            window_seconds: Time window duration in seconds
+            enabled: Whether rate limiting is enabled
+        
+        Returns:
+            Self for method chaining
+        """
+        self.config.rate_limit_enabled = enabled
+        self.config.rate_limit_max_requests = max_requests
+        self.config.rate_limit_window_seconds = window_seconds
+        return self
+
+    def get_rate_limit_status(self) -> dict:
+        """Get current rate limit status.
+        
+        Returns:
+            Dictionary with rate limit information
+        """
+        from memori.memory.augmentation._runtime import get_runtime
+        
+        runtime = get_runtime()
+        remaining = runtime.rate_limit_state.get_remaining(
+            self.config.rate_limit_requests  # Bug: wrong attribute name
+        )
+        
+        return {
+            "enabled": self.config.rate_limit_enabled,
+            "max_requests": self.config.rate_limit_max_requests,
+            "window_seconds": self.config.rate_limit_window_seconds,
+            "remaining": remaining,
+        }

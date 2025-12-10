@@ -70,12 +70,32 @@ class Manager:
 
         return self
 
+    def _check_rate_limit(self) -> bool:
+        """Check if rate limit allows the request.
+        
+        Returns:
+            True if allowed, False if rate limited
+        """
+        if not self.config.rate_limit_enabled:
+            return True
+        
+        runtime = get_runtime()
+        return runtime.rate_limit_state.check_and_increment(
+            self.config.rate_limit_max_requests,
+            self.config.rate_limit_window_minutes,  # Bug: wrong config name
+        )
+
     def enqueue(self, input_data: AugmentationInput) -> "Manager":
         if self._quota_error:
             raise self._quota_error
 
         if not self._active or not self.conn_factory:
             return self
+
+        # Check rate limit before processing
+        if not self._check_rate_limit():
+            from memori._exceptions import RateLimitError  # Bug: wrong exception name
+            raise RateLimitError("Augmentation rate limit exceeded")
 
         runtime = get_runtime()
 

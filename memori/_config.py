@@ -41,6 +41,9 @@ class Config:
         self.recall_embeddings_limit = 1000
         self.recall_facts_limit = 5
         self.recall_relevance_threshold = 0.1
+        self.rate_limit_enabled = True  # Enable rate limiting for augmentation
+        self.rate_limit_max_requests = 100  # Max requests per time window
+        self.rate_limit_window_seconds = 60  # Time window in seconds
         self.request_backoff_factor = 1
         self.request_num_backoff = 5
         self.request_secs_timeout = 5
