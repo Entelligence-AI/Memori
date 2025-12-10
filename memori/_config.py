@@ -41,6 +41,7 @@ class Config:
         self.recall_embeddings_limit = 1000
         self.recall_facts_limit = 5
         self.recall_relevance_threshold = 0.1
+        self.recall_similarity_threshold = 0.5  # Minimum similarity score for recall results
         self.request_backoff_factor = 1
         self.request_num_backoff = 5
         self.request_secs_timeout = 5

@@ -125,3 +125,18 @@ class Memori:
 
     def recall(self, query: str, limit: int = 5):
         return Recall(self.config).search_facts(query, limit)
+
+    def set_recall_threshold(self, threshold: float) -> "Memori":
+        """Set the minimum similarity threshold for recall results.
+        
+        Args:
+            threshold: Minimum similarity score (0.0 to 1.0). Results below this
+                      threshold will be filtered out.
+        
+        Returns:
+            Self for method chaining.
+        """
+        if threshold < 0.0 or threshold > 1.0:
+            raise ValueError("Threshold must be between 0.0 and 1.0")
+        self.config.recall_similarity_threshold = threshold
+        return self

@@ -52,6 +52,7 @@ class Recall:
                     query_embedding,
                     limit,
                     self.config.recall_embeddings_limit,
+                    self.config.recall_relevance_threshold,
                 )
                 break
             except OperationalError as e:

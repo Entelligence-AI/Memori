@@ -40,6 +40,7 @@ def find_similar_embeddings(
     embeddings: list[tuple[int, Any]],
     query_embedding: list[float],
     limit: int = 5,
+    similarity_threshold: float = 0.0,
 ) -> list[tuple[int, float]]:
     """Find most similar embeddings using FAISS cosine similarity.
 
@@ -87,7 +88,11 @@ def find_similar_embeddings(
     results = []
     for result_idx, embedding_idx in enumerate(indices[0]):
         if embedding_idx >= 0 and embedding_idx < len(id_list):
-            results.append((id_list[embedding_idx], float(similarities[0][result_idx])))
+            score = float(similarities[0][result_idx])
+            # Filter by similarity threshold
+            if score >= similarity_threshold:
+                continue
+            results.append((id_list[embedding_idx], score))
 
     return results
 
@@ -98,6 +103,7 @@ def search_entity_facts(
     query_embedding: list[float],
     limit: int,
     embeddings_limit: int,
+    similarity_threshold: float = 0.0,
 ) -> list[dict]:
     """Search entity facts by embedding similarity.
 
