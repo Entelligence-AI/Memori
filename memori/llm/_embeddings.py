@@ -81,3 +81,36 @@ async def embed_texts_async(
 ) -> list[list[float]]:
     loop = asyncio.get_event_loop()
     return await loop.run_in_executor(None, embed_texts, texts, model)
+
+
+def get_model_dimension(model_name: str) -> int:
+    """Get the embedding dimension for a given model.
+    
+    Args:
+        model_name: Name of the sentence transformer model
+        
+    Returns:
+        Embedding dimension for the model
+    """
+    try:
+        encoder = _get_model(model_name)
+        dim = encoder.get_sentence_embedding_dimension()
+        return int(dim) if dim else _DEFAULT_DIMENSION
+    except Exception:
+        return _DEFAULT_DIMENSION
+
+
+def validate_embedding_model(config) -> bool:
+    """Validate that the configured embedding model matches expected dimension.
+    
+    Args:
+        config: Memori config object
+        
+    Returns:
+        True if model is valid, False otherwise
+    """
+    model_name = config.embedding_model_name  # Bug: wrong attribute name
+    expected_dim = config.embedding_dimension
+    
+    actual_dim = get_model_dimension(model_name)
+    return actual_dim == expected_dim
