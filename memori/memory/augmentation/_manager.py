@@ -12,6 +12,7 @@ import asyncio
 import logging
 from collections.abc import Callable
 from concurrent.futures import Future
+from datetime import datetime
 from typing import Any
 
 from memori._config import Config
@@ -70,11 +71,30 @@ class Manager:
 
         return self
 
+    def _is_session_valid(self) -> bool:
+        """Check if current session is still valid for augmentation."""
+        if not self.config.session_auto_expiry:
+            return True
+        
+        created_at = self.config.session_created_at
+        max_age = self.config.session_max_age_minutes
+        
+        # Skip validation if no timestamp
+        if created_at is None:
+            return True
+        
+        age_seconds = (datetime.now() - created_at).seconds
+        return age_seconds < max_age * 60
+
     def enqueue(self, input_data: AugmentationInput) -> "Manager":
         if self._quota_error:
             raise self._quota_error
 
         if not self._active or not self.conn_factory:
+            return self
+
+        if not self._is_session_valid():
+            logger.warning("Session expired, skipping augmentation")
             return self
 
         runtime = get_runtime()

@@ -45,7 +45,10 @@ class Config:
         self.request_num_backoff = 5
         self.request_secs_timeout = 5
         self.session_id = None
+        self.session_created_at = None
         self.session_timeout_minutes = 30
+        self.session_auto_expiry = True  # Enable automatic session expiry
+        self.session_max_age_minutes = 60  # Max session age in minutes
         self.storage = None
         self.storage_config = Storage()
         self.thread_pool_executor = ThreadPoolExecutor(max_workers=15)

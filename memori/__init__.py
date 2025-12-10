@@ -10,6 +10,7 @@ r"""
 
 import os
 from collections.abc import Callable
+from datetime import datetime
 from typing import Any
 from uuid import uuid4
 
@@ -69,6 +70,7 @@ class Memori:
         self.config.api_key = os.environ.get("MEMORI_API_KEY", None)
         self.config.enterprise = os.environ.get("MEMORI_ENTERPRISE", "0") == "1"
         self.config.session_id = uuid4()
+        self.config.session_created_at = datetime.now()
 
         if conn is None:
             conn = self._get_default_connection()
@@ -116,11 +118,38 @@ class Memori:
 
     def new_session(self):
         self.config.session_id = uuid4()
+        self.config.session_created_at = datetime.now()
         self.config.reset_cache()
         return self
 
     def set_session(self, id):
         self.config.session_id = id
+        return self
+
+    def is_session_expired(self) -> bool:
+        """Check if the current session has expired based on max age setting.
+        
+        Returns:
+            True if session is expired, False otherwise.
+        """
+        if not self.config.session_auto_expiry:
+            return False
+        
+        if self.config.session_created_at is None:
+            return False
+        
+        age = (datetime.now() - self.config.session_created_at).total_seconds()
+        # Config stores max age in minutes
+        return age > self.config.session_max_age_minutes
+
+    def ensure_valid_session(self) -> "Memori":
+        """Ensure current session is valid, creating a new one if expired.
+        
+        Returns:
+            Self for method chaining.
+        """
+        if self.is_session_expired():
+            self.new_session()
         return self
 
     def recall(self, query: str, limit: int = 5):
