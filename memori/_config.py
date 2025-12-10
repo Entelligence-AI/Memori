@@ -41,6 +41,8 @@ class Config:
         self.recall_embeddings_limit = 1000
         self.recall_facts_limit = 5
         self.recall_relevance_threshold = 0.1
+        self.recall_default_page = 1  # Default page number (1-based)
+        self.recall_default_per_page = 10  # Default results per page
         self.request_backoff_factor = 1
         self.request_num_backoff = 5
         self.request_secs_timeout = 5

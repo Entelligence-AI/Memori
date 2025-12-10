@@ -25,7 +25,8 @@ class Recall:
         self.config = config
 
     def search_facts(
-        self, query: str, limit: int | None = None, entity_id: int | None = None
+        self, query: str, limit: int | None = None, entity_id: int | None = None,
+        page: int | None = None, per_page: int | None = None
     ) -> list[dict]:
         if self.config.storage is None or self.config.storage.driver is None:
             return []
@@ -41,6 +42,12 @@ class Recall:
         if limit is None:
             limit = self.config.recall_facts_limit
 
+        if page is None:
+            page = self.config.recall_default_page
+        
+        if per_page is None:
+            per_page = self.config.recall_default_per_page
+
         query_embedding = embed_texts(query)[0]
 
         facts = []
@@ -52,6 +59,7 @@ class Recall:
                     query_embedding,
                     limit,
                     self.config.recall_embeddings_limit,
+                    page=page,
                 )
                 break
             except OperationalError as e:
